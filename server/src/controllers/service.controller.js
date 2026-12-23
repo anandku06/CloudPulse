@@ -37,12 +37,15 @@ exports.getOne = async (req, res, next) => {
   try {
     if (!valid(req.params.id)) throw new AppError("Invalid service id", 400);
 
-    const data = await Service.findById(req.params.id);
+    const data = await Service.findById(req.params.id).populate(
+      "createdBy",
+      "name",
+    );
     if (!data) throw new AppError("Service not found", 404);
 
-    const incidents = await Incident.find({ service: data._id })
-      .sort({ createdAt: -1 })
-      .limit(10);
+    const incidents = await Incident.find({ service: data._id }).sort({
+      createdAt: -1,
+    });
 
     res.json({ success: true, data: { service: data, incidents } });
   } catch (e) {

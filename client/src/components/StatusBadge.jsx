@@ -10,6 +10,7 @@ export default function StatusBadge({ status }) {
   };
   return (
     <span
+      data-status={status}
       className={`inline-flex w-fit shrink-0 self-start whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${colors[status] || "bg-slate-700 text-slate-200"}`}
     >
       {status}

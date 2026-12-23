@@ -44,3 +44,30 @@ test("another account cannot update a service", async () => {
     .send({ status: "Outage" })
     .expect(403);
 });
+
+test("service details are public and include owner and incident history", async () => {
+  const token = await register("Service Owner", "service-owner@example.com");
+  const createdService = await request(app)
+    .post("/api/services")
+    .set("Authorization", `Bearer ${token}`)
+    .send({ name: "Billing API", description: "Processes customer billing" })
+    .expect(201);
+  const createdIncident = await request(app)
+    .post("/api/incidents")
+    .set("Authorization", `Bearer ${token}`)
+    .send({
+      title: "Billing requests failing",
+      description: "Requests are timing out.",
+      serviceId: createdService.body.data._id,
+    })
+    .expect(201);
+
+  const details = await request(app)
+    .get(`/api/services/${createdService.body.data._id}`)
+    .expect(200);
+
+  expect(details.body.data.service.createdBy.name).toBe("Service Owner");
+  expect(details.body.data.incidents.map((incident) => incident._id)).toContain(
+    createdIncident.body.data._id,
+  );
+});
